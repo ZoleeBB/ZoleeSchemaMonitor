@@ -58,7 +58,7 @@ Nyisd meg: **http://127.0.0.1:8080/editor**. A `--demo` kapcsoló szimulált mé
 | Kezelés | Érintéses oldallapozás és diagnosztika; a szerkesztés PC-n történik |
 | Megjelenítés | Magyar/angol, világos/sötét; nappali/éjszakai Loxone-párosítás |
 
-Az első készülékes telepítéshez az **azonos CI-futásból** származó firmware-t és SD-grafikai csomagot használd. A jelenlegi MS1-artefaktum nem nyilvános GitHub Release. [Telepítés és helyreállítás](doc/keszulek.md) · [Mentés és visszaállítás](doc/mentes.md).
+Az első készülékes telepítéshez az **azonos CI-futásból** származó firmware-t és SD-grafikai csomagot használd. A jelenlegi MS1-artefaktum nem nyilvános GitHub Release. A stabil készülékfrissítések helye a zolee.hu; a GitHub-kiadások megmaradnak. [Telepítés és helyreállítás](doc/keszulek.md) · [Mentés és visszaállítás](doc/mentes.md).
 
 ## Dokumentáció és MS1 állapot
 

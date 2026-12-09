@@ -20,7 +20,8 @@
 #include <strings.h>
 #include <time.h>
 
-#define RELEASE_BASE "https://github.com/ZoleeBB/ZoleeSchemaMonitor/releases/"
+#define RELEASE_BASE "https://zolee.hu/firmware/schema-monitor/"
+#define RELEASE_LATEST RELEASE_BASE "latest/update.json"
 static SemaphoreHandle_t s_lock;
 static bool s_busy, s_success;
 static char s_phase[32] = "idle", s_version[65];
@@ -40,17 +41,51 @@ static void phase(const char *text)
     xSemaphoreGive(s_lock);
 }
 
+static bool sha_valid(const char *sha)
+{
+    return strlen(sha) == 64 && strspn(sha, "0123456789abcdef") == 64;
+}
+
+static bool version_valid(const char *version, size_t length)
+{
+    if (!length || length > 64)
+        return false;
+    unsigned groups = 1;
+    bool digit = false;
+    for (size_t i = 0; i < length; i++)
+    {
+        if (version[i] >= '0' && version[i] <= '9')
+            digit = true;
+        else if (version[i] == '.' && digit && groups < 3)
+        {
+            groups++;
+            digit = false;
+        }
+        else
+            return false;
+    }
+    return groups == 3 && digit;
+}
+
 bool app_release_url_allowed(const char *url)
 {
-    const char *prefixes[] = {"https://github.com/",
-                              "https://release-assets.githubusercontent.com/",
-                              "https://objects.githubusercontent.com/"};
-    if (!url || strchr(url, '\r') || strchr(url, '\n'))
+    /* Kizárólag a saját HTTPS-csatorna ismert fájljai és átirányításai. */
+    const size_t base = sizeof(RELEASE_BASE) - 1;
+    if (!url || strncmp(url, RELEASE_BASE, base))
         return false;
-    for (unsigned i = 0; i < sizeof(prefixes) / sizeof(*prefixes); i++)
-        if (!strncmp(url, prefixes[i], strlen(prefixes[i])))
-            return true;
-    return false;
+    const char *path = url + base;
+    if (!strcmp(path, "latest/update.json"))
+        return true;
+    const char prefix[] = "releases/v";
+    if (strncmp(path, prefix, sizeof(prefix) - 1))
+        return false;
+    const char *version = path + sizeof(prefix) - 1;
+    const char *name = strchr(version, '/');
+    if (!name || !version_valid(version, (size_t)(name - version)))
+        return false;
+    name++;
+    return !strcmp(name, "update.json") || !strcmp(name, "asset-manifest.json") ||
+           !strcmp(name, "ZoleeSchemaMonitor.bin") || sha_valid(name);
 }
 
 static esp_err_t event(esp_http_client_event_t *event)
@@ -137,19 +172,12 @@ static esp_err_t download_open(const char *url, size_t expected, app_asset_sourc
     return ESP_FAIL;
 }
 
-static bool sha_valid(const char *sha)
-{
-    return strlen(sha) == 64 && strspn(sha, "0123456789abcdef") == 64;
-}
-
 bool app_release_descriptor_valid(const cJSON *descriptor)
 {
     const char *version = sm_json_string(descriptor, "version");
     if (!cJSON_IsObject(descriptor) || cJSON_GetArraySize(descriptor) != 5 ||
-        strcmp(sm_json_string(descriptor, "format"), "zolee-update") || !*version ||
-        strlen(version) > 64 ||
-        strspn(version, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-") !=
-            strlen(version) ||
+        strcmp(sm_json_string(descriptor, "format"), "zolee-update") ||
+        !version_valid(version, strlen(version)) ||
         !app_assets_identity_valid(sm_json_string(descriptor, "identity")))
         return false;
     const char *keys[] = {"manifest", "firmware"};
@@ -202,7 +230,7 @@ static cJSON *json_download(const char *url, size_t limit, const cJSON *expected
 static esp_err_t asset_open(void *context, const char *sha, size_t size, app_asset_source_t *source)
 {
     char url[256];
-    snprintf(url, sizeof(url), RELEASE_BASE "download/v%s/%s", (const char *)context, sha);
+    snprintf(url, sizeof(url), RELEASE_BASE "releases/v%s/%s", (const char *)context, sha);
     return download_open(url, size, source);
 }
 
@@ -286,7 +314,7 @@ static void worker(void *argument)
         phase("clock.unavailable");
         goto done;
     }
-    descriptor = json_download(RELEASE_BASE "latest/download/update.json", 8192, NULL);
+    descriptor = json_download(RELEASE_LATEST, 8192, NULL);
     if (!app_release_descriptor_valid(descriptor))
     {
         phase("release.unavailable");
@@ -303,7 +331,7 @@ static void worker(void *argument)
         goto done;
     }
     char url[256];
-    snprintf(url, sizeof(url), RELEASE_BASE "download/v%s/asset-manifest.json", version);
+    snprintf(url, sizeof(url), RELEASE_BASE "releases/v%s/asset-manifest.json", version);
     phase("manifest");
     manifest = json_download(
         url, APP_ASSET_MANIFEST_BYTES, cJSON_GetObjectItemCaseSensitive(descriptor, "manifest"));
@@ -324,7 +352,7 @@ static void worker(void *argument)
                      strcmp(identity, app_assets_identity())))
     {
         phase("firmware");
-        snprintf(url, sizeof(url), RELEASE_BASE "download/v%s/ZoleeSchemaMonitor.bin", version);
+        snprintf(url, sizeof(url), RELEASE_BASE "releases/v%s/ZoleeSchemaMonitor.bin", version);
         result = firmware_download(url, descriptor);
         if (result != ESP_OK)
         {

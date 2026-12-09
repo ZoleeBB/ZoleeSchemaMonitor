@@ -16,7 +16,7 @@ A kijelző **Info / Séma** gombja vált a rajz és a diagnosztika között. Ür
 | Loxone | Közvetlen kapcsolat, az utolsó számszerű eseménycsomag kora és az ismert, érvényes cache-értékek száma. |
 | Rendszer | Firmware-verzió, üzemidő és a falióra érvényessége. Az utóbbi nem külön NTP-protokollmérés. |
 | Feladatok / verem | FreeRTOS feladatszám és **az app_main** legkisebb szabad vermének mérete bájtban. Nem az összes task veremlistája. |
-| Kiadásfrissítés | A GitHub-kiadási worker fázisa, verziója és átvett bájtjai. A kézi bináris feltöltés kezdete/vége az események között látható. |
+| Kiadásfrissítés | A zolee.hu-ról letöltő kiadási worker fázisa, verziója és átvett bájtjai. A kézi bináris feltöltés kezdete/vége az események között látható. |
 | Beállító Wi-Fi | Aktivitás és SSID; a jelszó kizárólag a fizikai kijelzőn jelenik meg, a mintavételi task hibája mellett is. |
 
 A memória- és SD-sávok a használt hányadot mutatják; a felirat a szabad / teljes mennyiséget adja. A sáv 75%-tól figyelmeztető, 90%-tól piros. A magas foglaltság önmagában nem összeomlásjelzés; a minimum és a legnagyobb DMA-blokk is lényeges.

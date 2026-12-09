@@ -23,7 +23,7 @@ A firmware által ismert elemtípusokból összeállított, HU/EN metaadatokat t
 
 A natív SD-tár `graphics/blobs/<sha256>` fájlokat és `graphics/sets/<forrás-hash>.json` kötéseket használ. Csak a hiányzó vagy hibás blob töltődik le `.part` fájlba; ellenőrzés és tartós lezárás után nevezhető át. Kötés csak teljes készlethez készül, a firmware saját azonosítója választja. Nincs globális aktív mutató: rollbackkor a firmware-rel együtt a készletválasztás is visszaáll. Régi fájlt nem gyűjtünk automatikusan. A nyilvános export nem tartalmaz grafikai fájlt vagy titkot. A gazdagépes `AssetStore` korábbi, aktív mutatós algoritmusa referencia; a készülék az itt leírt kötéseket használja.
 
-Az eszköz a saját projekt legújabb kiadásának `update.json` leírójából és annak rögzített tagjéből tölthet grafikát; importált oldal nem adhat meg letöltési URL-t. A fájlonkénti hash integritást biztosít, önmagában nem digitális aláírás.
+Az eszköz a zolee.hu-n közzétett stabil kiadás `update.json` leírójából és annak rögzített verziókönyvtárából tölthet grafikát; importált oldal nem adhat meg letöltési URL-t. A fájlonkénti hash integritást biztosít, önmagában nem digitális aláírás.
 
 ## Átemelési határok
 

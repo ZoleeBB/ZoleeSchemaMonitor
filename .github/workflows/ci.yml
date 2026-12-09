@@ -4,7 +4,7 @@ on:
   push:
     branches: [MS1, main]
   pull_request:
-    branches: [main]
+    branches: [MS1, main]
   workflow_dispatch:
 
 permissions:
@@ -278,3 +278,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.checks.outputs.version }}
         run: gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "ZoleeSchemaMonitor v$VERSION" --generate-notes release/*.zip release/*.bin release/SHA256SUMS.txt release/asset-manifest.json release/update.json release/assets/*
+
+  website_mirror:
+    name: Zolee.hu frissítési tükör értesítése
+    needs: [checks, release]
+    if: ${{ needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: A központi tükör értesítése (opcionális)
+        env:
+          GH_TOKEN: ${{ secrets.ZOLEE_OTA_DISPATCH_TOKEN }}
+          TAG: v${{ needs.checks.outputs.version }}
+        shell: bash
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::notice::Nincs tükörindító token; a ZoleeHU ütemezett futása szinkronizál.'
+            exit 0
+          fi
+          if ! gh workflow run firmware-mirror.yml --repo ZoleeBB/ZoleeHU --ref main \
+            -f product=schema-monitor -f tag="$TAG"; then
+            echo '::warning::A központi tükör nem indult azonnal; az ütemezett futás újrapróbálja.'
+          fi

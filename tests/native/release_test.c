@@ -30,7 +30,8 @@ const esp_app_desc_t *esp_app_get_description(void)
 static unsigned char firmware_bytes[1000];
 static const unsigned char asset_bytes[] = "verified-pump";
 static char asset_sha[65];
-static bool external_redirect, asset_corrupt, body_cut, task_deferred, network_up = true;
+static bool site_redirect, external_redirect, unavailable, asset_corrupt, body_cut, task_deferred;
+static bool network_up = true;
 static bool restarted;
 static unsigned opens, cleaned, boot_targets, firmware_calls, asset_calls;
 static void (*deferred_task)(void *);
@@ -104,9 +105,14 @@ esp_err_t esp_http_client_open(esp_http_client_handle_t client, int size)
     client->status = 200;
     client->chunked = false;
     const char *file = strrchr(client->url, '/') + 1;
-    if (strstr(client->url, "/latest/download/"))
+    assert(app_release_url_allowed(client->url));
+    bool latest = !strcmp(client->url, RELEASE_LATEST);
+    if (!latest)
+        assert(!strncmp(client->url, RELEASE_BASE "releases/v0.1.0/",
+                        sizeof(RELEASE_BASE "releases/v0.1.0/") - 1));
+    if (latest && (site_redirect || unavailable))
     {
-        client->status = 302;
+        client->status = unavailable ? 404 : 302;
         client->size = 0;
     }
     else if (!strcmp(file, "update.json"))
@@ -146,7 +152,7 @@ int64_t esp_http_client_fetch_headers(esp_http_client_handle_t client)
             .user_data = client->config.user_data,
             .header_key = "Location",
             .header_value = external_redirect ? "https://evil.example/update.json"
-                                              : RELEASE_BASE "download/v0.1.0/update.json"};
+                                              : RELEASE_BASE "releases/v0.1.0/update.json"};
         assert(client->config.event_handler(&header) == ESP_OK);
     }
     return client->chunked ? 0 : client->size;
@@ -246,7 +252,7 @@ static void fixtures(void)
     free(descriptor_bytes);
     descriptor_bytes = cJSON_PrintUnformatted(descriptor);
     cJSON_Delete(descriptor);
-    external_redirect = asset_corrupt = body_cut = restarted = false;
+    site_redirect = external_redirect = unavailable = asset_corrupt = body_cut = restarted = false;
 }
 static void completed(const char *phase_name, bool success)
 {
@@ -259,10 +265,21 @@ static void completed(const char *phase_name, bool success)
 int main(void)
 {
     assert(app_release_init() == ESP_OK);
-    assert(!app_release_url_allowed("https://github.com.evil.example/x"));
-    assert(!app_release_url_allowed("http://github.com/x"));
+    assert(!app_release_url_allowed("https://zolee.hu.evil.example/firmware/schema-monitor/latest/update.json"));
+    assert(!app_release_url_allowed("http://zolee.hu/firmware/schema-monitor/latest/update.json"));
+    assert(!app_release_url_allowed("https://zolee.hu/firmware/other/latest/update.json"));
+    assert(!app_release_url_allowed(RELEASE_BASE "releases/v0.1.0/../update.json"));
+    assert(!app_release_url_allowed(RELEASE_BASE "releases/v0.1.0/schema-web-preview.zip"));
+    assert(!app_release_url_allowed("https://github.com/ZoleeBB/ZoleeSchemaMonitor/releases/latest/download/update.json"));
+    assert(app_release_url_allowed(RELEASE_LATEST));
+    assert(app_release_url_allowed(RELEASE_BASE "releases/v0.1.0/update.json"));
     fixtures();
-    external_redirect = true;
+    unavailable = true;
+    assert(app_release_start(true) == ESP_OK);
+    completed("release.unavailable", false);
+    assert(!boot_targets && !firmware_calls && !asset_calls);
+    fixtures();
+    site_redirect = external_redirect = true;
     assert(app_release_start(true) == ESP_OK);
     completed("release.unavailable", false);
     assert(!boot_targets);
@@ -297,6 +314,7 @@ int main(void)
     completed("firmware.failed", false);
     assert(!boot_targets && asset_calls == reused);
     fixtures();
+    site_redirect = true;
     task_deferred = true;
     assert(app_release_start(true) == ESP_OK && app_release_start(true) == ESP_ERR_INVALID_STATE);
     deferred_task(deferred_argument);

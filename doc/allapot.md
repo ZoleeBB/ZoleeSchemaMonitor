@@ -36,7 +36,7 @@ A rajz és animáció nagy tárolói, valamint a Loxone-worker stackje PSRAM-ban
 - A gazdagépes cache-/protokoll-/HTTP-/LVGL-teszt és a P4-fordítás külön bizonyíték; egyik sem helyettesít valódi Miniservert vagy fizikai panelt.
 - Ebben a munkamenetben nincs fizikai Miniserver-próba, tartósüzemi mérés vagy mért 20 FPS.
 - A számítógépes `--demo` külön szimulált előnézet. A készülék nem szimulál adatot: kapcsolat nélkül ismeretlent mutat.
-- A közös frissítő az első tényleges GitHub-kiadás után használható online. Az MS1 CI-artefaktum nem kiadás. Az első telepítéshez USB és az aktuális teljes SD-csomag szükséges.
+- A közös frissítő az első stabil GitHub-kiadás zolee.hu-ra tükrözése után használható online. Az MS1 CI-artefaktum nem kiadás. Az első telepítéshez USB és az aktuális teljes SD-csomag szükséges.
 - A CI host LVGL-je a P4-hez hasonlóan C könyvtári memóriafoglalót használ. A korábbi kis belső tesztheap miatti hibát reprodukáltuk és javítottuk.
 
 
@@ -52,9 +52,9 @@ A virtuális LVGL-próba a háttérstílusokat, a nappali/éjszakai módot és f
 
 ## Firmware és grafika közös frissítése
 
-A Frissítés oldal a projekt saját, legújabb GitHub-kiadásából induló `update.json` leírót használja. A kérést a készülék végzi külön, 16 KiB belső stackű workerben; a böngésző nem tölt le release-fájlokat, és nem adhat meg URL-t. A GitHub, a release-assets.githubusercontent.com és az objects.githubusercontent.com HTTPS-átirányításai engedélyezettek, legfeljebb öt átirányítással. CA-ellenőrzés aktív; nincs token vagy hitelesítő adat a kiadási kérésekben. A kiadásnak nyilvánosan elérhetőnek kell lennie. Érvénytelen óra mellett legfeljebb 30 s időszinkron-várakozás történik; TLS-ellenőrzést nem kapcsolunk ki.
+A Frissítés oldal a `https://zolee.hu/firmware/schema-monitor/latest/update.json` leírót olvassa. A kérést a készülék végzi külön, 16 KiB belső stackű workerben; a böngésző nem tölt le release-fájlokat, és nem adhat meg URL-t. Csak a zolee.hu Schema Monitor HTTPS-csatornájának ismert útvonalai és legfeljebb öt átirányítás engedélyezettek. CA-ellenőrzés aktív; a készülék nem kér GitHub-hitelesítést és nem tartalmaz tokent. Érvénytelen óra mellett legfeljebb 30 s időszinkron-várakozás történik; TLS-ellenőrzést nem kapcsolunk ki.
 
-A leíró rögzíti a kiadási verziót, a grafikai forrásazonosítót, a manifest és a firmware méretét/SHA-256 lenyomatát. A manifest csak a leíróban megjelölt, rögzített tagből tölthető le. Importált projektből vagy HTTP-kérésből URL nem vehető át. Ezek a hashek integritást és fájlösszerendelést biztosítanak, nem digitális aláírást; a megbízhatóság a projekt GitHub-kiadására és a TLS-re épül.
+A leíró rögzíti a kiadási verziót, a grafikai forrásazonosítót, a manifest és a firmware méretét/SHA-256 lenyomatát. A manifest csak a leíróban megjelölt, rögzített tagből tölthető le. Importált projektből vagy HTTP-kérésből URL nem vehető át. Ezek a hashek integritást és fájlösszerendelést biztosítanak, nem digitális aláírást; a megbízhatóság a zolee.hu csatornára és a TLS-re épül.
 
 Az SD-tár útvonala `graphics/blobs/<sha256>`. Minden meglévő fájlt méret és hash alapján ellenőrzünk; az ép közös tartalmat nem töltjük le újra. A hiányzó vagy sérült fájl `.part` néven streamelődik, tartós lezárás és teljes méret/hash-ellenőrzés után nevezhető át. A részleges fájl nem számít késznek, a következő kísérlet azt újrakezdi; a teljes, jó blobokat megtartja. A manifest korlátja 256 KiB, 2048 bejegyzés, 4 MiB/fájl, összesen 128 MiB; tiltott útvonal és hash/méret-ellentmondás nem fogadható el.
 

@@ -213,7 +213,7 @@ const releaseMessages = {
         "firmware": "Firmware letöltése és ellenőrzése…",
         "restarting": "Frissítés ellenőrizve, a készülék újraindul. Ezután töltsd újra az oldalt.",
         "complete": "A grafikai készlet naprakész.",
-        "release.unavailable": "Nincs elérhető, megfelelő kiadás, vagy nem sikerült kapcsolódni a GitHubhoz.",
+        "release.unavailable": "Nincs elérhető, megfelelő kiadás, vagy nem sikerült kapcsolódni a zolee.hu-hoz.",
         "firmware.required": "Az új grafika új firmware-t igényel. Indítsd a közös frissítést a Frissítés oldalon.",
         "manifest.invalid": "A kiadáshoz tartozó grafikai manifest hibás.",
         "graphics.failed": "A grafikafrissítés megszakadt. Az ellenőrzött fájlok megmaradnak, újrapróbálható.",
@@ -231,7 +231,7 @@ const releaseMessages = {
         "firmware": "Downloading and validating firmware…",
         "restarting": "Update verified; the device is restarting. Reload this page afterwards.",
         "complete": "Graphics are up to date.",
-        "release.unavailable": "No compatible release is available, or GitHub could not be reached.",
+        "release.unavailable": "No compatible release is available, or zolee.hu could not be reached.",
         "firmware.required": "New graphics require new firmware. Start the combined update on the Update page.",
         "manifest.invalid": "The release graphics manifest is invalid.",
         "graphics.failed": "Graphics update interrupted. Verified files are retained; you can retry.",
@@ -265,7 +265,7 @@ function renderUpdate() {
         <h1>${tr('update')}</h1>
         <section>
             <h2>${language === 'hu' ? 'Firmware és grafika közös frissítése' : 'Combined firmware and graphics update'}</h2>
-            <p>${language === 'hu' ? 'A projekt legújabb GitHub-kiadását telepíti. Csak a hiányzó vagy hibás grafikai fájlokat tölti le.' : 'Installs the latest GitHub release of this project. Downloads only missing or damaged graphics files.'}</p>
+            <p>${language === 'hu' ? 'A projekt legújabb stabil kiadását telepíti a zolee.hu-ról. Csak a hiányzó vagy hibás grafikai fájlokat tölti le.' : 'Installs the latest stable release from zolee.hu. Downloads only missing or damaged graphics files.'}</p>
             <button id="release-update" ${disabled ? 'disabled' : ''}>
                 ${language === 'hu' ? 'Legújabb kiadás telepítése' : 'Install latest release'}
             </button>
